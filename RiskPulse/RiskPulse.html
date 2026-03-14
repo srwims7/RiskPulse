@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>RiskPulse — Hack Island Operations</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --red:#D1232A;--red-dk:#A01820;--red-glow:rgba(209,35,42,0.22);
+  --blue:#003087;--blue-lt:#0057B8;--blue-glow:rgba(0,87,184,0.28);
+  --navy:#07101F;--navy2:#0B1526;--navy3:#0F1C30;
+  --panel:#0C1828;--panel2:#101E34;
+  --border:rgba(0,55,140,0.2);
+  --text:#C8D8EE;--dim:#4E6A8A;--bright:#FFFFFF;
+  --green:#00D47A;--yellow:#FFB400;--orange:#FF6530;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{background:var(--navy);color:var(--text);font-family:'Inter',sans-serif;height:100%;overflow:hidden;}
+body::after{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,55,140,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(0,55,140,0.025) 1px,transparent 1px);background-size:44px 44px;pointer-events:none;z-index:0;}
+#root{position:relative;z-index:1;height:100vh;display:flex;flex-direction:column;}
+.hdr{height:56px;background:linear-gradient(90deg,var(--navy2),var(--navy3),var(--navy2));border-bottom:2px solid var(--red);display:flex;align-items:center;justify-content:space-between;padding:0 20px;flex-shrink:0;box-shadow:0 2px 20px var(--red-glow);}
+.hdr-logo{display:flex;align-items:center;gap:12px;}
+.chevron-mark{display:flex;flex-direction:column;gap:3px;}
+.cm-bar{height:6px;clip-path:polygon(7px 0%,100% 0%,calc(100% - 7px) 100%,0% 100%);}
+.cm-bar:nth-child(1){width:30px;background:var(--red);}
+.cm-bar:nth-child(2){width:23px;background:#fff;margin-left:4px;}
+.logo-text{font-family:'Rajdhani',sans-serif;font-size:22px;font-weight:700;color:var(--bright);letter-spacing:3px;}
+.logo-tag{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--red);letter-spacing:2.5px;margin-top:1px;}
+.pipeline{display:flex;align-items:center;gap:4px;}
+.ps{font-size:10px;font-family:'Share Tech Mono',monospace;letter-spacing:1px;padding:3px 9px;border-radius:2px;}
+.ps.d1{color:#D1232A;border:1px solid rgba(209,35,42,0.3);}
+.ps.d2{color:#0057B8;border:1px solid rgba(0,87,184,0.3);}
+.ps.d3{color:#FF6530;border:1px solid rgba(255,101,48,0.3);}
+.ps.d4{color:#00D47A;border:1px solid rgba(0,212,122,0.3);}
+.ps-arr{color:var(--dim);font-size:11px;}
+.hdr-right{display:flex;align-items:center;gap:16px;}
+.live{display:flex;align-items:center;gap:6px;font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--green);}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:blink 1.6s infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0.2;}}
+.clock{font-family:'Share Tech Mono',monospace;font-size:13px;color:var(--bright);}
+.crit-pill{background:rgba(209,35,42,0.15);border:1px solid rgba(209,35,42,0.4);color:var(--red);font-family:'Share Tech Mono',monospace;font-size:10px;padding:3px 10px;border-radius:2px;letter-spacing:1px;}
+.body{display:flex;flex:1;overflow:hidden;}
+.sidebar{width:205px;min-width:205px;background:var(--panel);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow-y:auto;}
+.sb-g{padding:12px 0;}
+.sb-lbl{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--dim);padding:0 14px 7px;text-transform:uppercase;}
+.sb-item{display:flex;align-items:center;gap:9px;padding:8px 14px;cursor:pointer;border-left:3px solid transparent;font-size:12px;color:var(--dim);transition:all 0.14s;}
+.sb-item:hover{background:rgba(0,87,184,0.08);color:var(--text);}
+.sb-item.active{background:rgba(0,87,184,0.12);border-left-color:var(--red);color:var(--bright);}
+.sb-div{border-top:1px solid var(--border);margin:0 14px;}
+.pump-row{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;cursor:pointer;border-left:3px solid transparent;transition:all 0.14s;}
+.pump-row:hover{background:rgba(0,87,184,0.07);}
+.pump-row.active{background:rgba(0,87,184,0.12);border-left-color:var(--blue-lt);}
+.pump-row-l{display:flex;align-items:center;gap:8px;}
+.pump-name{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--text);}
+.pump-t{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--dim);}
+.rdot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.main{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px;}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:5px;overflow:hidden;}
+.card-hdr{padding:9px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:linear-gradient(90deg,var(--panel2),var(--panel));}
+.card-title{font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--text);}
+.card-body{padding:13px;}
+.kpi-row{display:grid;grid-template-columns:repeat(6,1fr);gap:9px;}
+.kpi{background:var(--navy3);border:1px solid var(--border);border-radius:4px;padding:11px 13px;position:relative;overflow:hidden;}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+.kpi.normal::before{background:var(--green);}
+.kpi.warning::before{background:var(--yellow);}
+.kpi.high::before{background:var(--orange);}
+.kpi.critical::before{background:var(--red);}
+.kpi-lbl{font-size:9px;color:var(--dim);letter-spacing:1px;text-transform:uppercase;margin-bottom:5px;}
+.kpi-val{font-family:'Share Tech Mono',monospace;font-size:20px;font-weight:700;color:var(--bright);line-height:1;}
+.kpi-unit{font-size:10px;color:var(--dim);margin-top:3px;}
+.kpi-note{font-size:9px;font-family:'Share Tech Mono',monospace;margin-top:3px;}
+.up{color:var(--red);}.ok{color:var(--green);}
+.two-col{display:flex;gap:12px;}
+.risk-panel{width:300px;flex-shrink:0;}
+.gauge-wrap{display:flex;align-items:center;gap:14px;padding:13px;}
+.gauge-pos{position:relative;width:88px;height:88px;flex-shrink:0;}
+.gauge-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.gauge-num{font-family:'Share Tech Mono',monospace;font-size:20px;font-weight:700;color:var(--bright);}
+.gauge-sub{font-size:9px;color:var(--dim);letter-spacing:1px;margin-top:2px;}
+.risk-badge{display:inline-flex;align-items:center;gap:7px;padding:4px 11px;border-radius:3px;font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:9px;}
+.risk-badge.normal{background:rgba(0,212,122,0.12);color:var(--green);border:1px solid rgba(0,212,122,0.28);}
+.risk-badge.warning{background:rgba(255,180,0,0.12);color:var(--yellow);border:1px solid rgba(255,180,0,0.28);}
+.risk-badge.high{background:rgba(255,101,48,0.12);color:var(--orange);border:1px solid rgba(255,101,48,0.28);}
+.risk-badge.critical{background:rgba(209,35,42,0.14);color:var(--red);border:1px solid rgba(209,35,42,0.38);}
+.risk-details{display:flex;flex-direction:column;gap:5px;}
+.rd{font-size:11px;color:var(--dim);}.rd span{color:var(--text);}
+.rd.warn{color:var(--orange);font-size:10px;}.rd.crit{color:var(--red);font-size:10px;}
+.mtags{display:flex;gap:5px;margin-top:7px;flex-wrap:wrap;}
+.mtag{font-size:9px;padding:2px 7px;border-radius:2px;background:rgba(0,87,184,0.13);color:#5090D0;border:1px solid rgba(0,87,184,0.22);font-family:'Share Tech Mono',monospace;}
+.sbars{padding:0 13px 13px;display:flex;flex-direction:column;gap:6px;}
+.sbar-row{display:flex;align-items:center;gap:8px;}
+.sbar-name{width:28px;font-size:9px;color:var(--dim);text-align:right;font-family:'Share Tech Mono',monospace;}
+.sbar-track{flex:1;height:5px;background:rgba(255,255,255,0.05);border-radius:3px;overflow:hidden;}
+.sbar-fill{height:100%;border-radius:3px;}
+.sbar-val{width:44px;font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--text);}
+.chart-panel{flex:1;}
+.chart-tabs{display:flex;}
+.ctab{padding:9px 14px;font-size:10px;letter-spacing:1px;color:var(--dim);cursor:pointer;border-bottom:2px solid transparent;font-family:'Share Tech Mono',monospace;text-transform:uppercase;}
+.ctab:hover{color:var(--text);}.ctab.active{color:var(--bright);border-bottom-color:var(--red);}
+.chart-lbl{font-size:9px;color:var(--dim);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px;font-family:'Share Tech Mono',monospace;padding:0 13px;}
+.sc-row{display:flex;gap:7px;flex-wrap:wrap;}
+.sc-btn{padding:5px 13px;border-radius:3px;border:1px solid var(--border);background:transparent;color:var(--dim);font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:1px;cursor:pointer;transition:all 0.14s;text-transform:uppercase;}
+.sc-btn:hover{border-color:var(--blue-lt);color:var(--text);}
+.sc-btn.on.normal{border-color:var(--green);color:var(--green);background:rgba(0,212,122,0.07);}
+.sc-btn.on.warning{border-color:var(--yellow);color:var(--yellow);background:rgba(255,180,0,0.07);}
+.sc-btn.on.escalating{border-color:var(--orange);color:var(--orange);background:rgba(255,101,48,0.07);}
+.sc-btn.on.critical{border-color:var(--red);color:var(--red);background:rgba(209,35,42,0.07);}
+.run-btn{display:flex;align-items:center;gap:7px;padding:7px 16px;background:linear-gradient(90deg,var(--red-dk),var(--red));border:none;border-radius:3px;color:#fff;font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:700;letter-spacing:2px;cursor:pointer;text-transform:uppercase;box-shadow:0 2px 10px var(--red-glow);}
+.run-btn:hover{transform:translateY(-1px);}
+.run-btn:disabled{opacity:0.45;cursor:not-allowed;transform:none;}
+.action-list{display:flex;flex-direction:column;gap:7px;}
+.action-item{display:flex;align-items:flex-start;gap:9px;padding:9px 11px;background:var(--navy3);border:1px solid var(--border);border-radius:4px;}
+.a-icon{width:26px;height:26px;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;background:rgba(0,87,184,0.15);}
+.a-text{flex:1;font-size:11px;color:var(--text);line-height:1.5;}
+.a-time{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--dim);}
+.tbl{width:100%;border-collapse:collapse;}
+.tbl th{text-align:left;padding:7px 11px;font-size:9px;letter-spacing:2px;color:var(--dim);text-transform:uppercase;border-bottom:1px solid var(--border);background:var(--panel2);font-family:'Share Tech Mono',monospace;}
+.tbl td{padding:8px 11px;font-size:11px;border-bottom:1px solid rgba(0,55,140,0.1);}
+.tbl tr:hover td{background:rgba(0,87,184,0.04);}
+.tid{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--blue-lt);}
+.rl{padding:2px 7px;border-radius:2px;font-size:9px;font-family:'Share Tech Mono',monospace;letter-spacing:1px;}
+.rl.normal{background:rgba(0,212,122,0.1);color:var(--green);}
+.rl.warning{background:rgba(255,180,0,0.1);color:var(--yellow);}
+.rl.high{background:rgba(255,101,48,0.1);color:var(--orange);}
+.rl.critical{background:rgba(209,35,42,0.1);color:var(--red);}
+.pb{width:19px;height:19px;border-radius:3px;display:inline-flex;align-items:center;justify-content:center;font-family:'Share Tech Mono',monospace;font-size:10px;font-weight:700;}
+.pb.p1{background:rgba(209,35,42,0.18);color:var(--red);}
+.pb.p2{background:rgba(255,101,48,0.18);color:var(--orange);}
+.pb.p3{background:rgba(255,180,0,0.18);color:var(--yellow);}
+.pb.p4{background:rgba(0,212,122,0.1);color:var(--green);}
+.fleet-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:11px;}
+.pump-card{background:var(--navy3);border:1px solid var(--border);border-radius:4px;padding:13px;cursor:pointer;transition:border-color 0.2s;}
+.pump-card:hover,.pump-card.selected{border-color:var(--blue-lt);box-shadow:0 0 10px var(--blue-glow);}
+.pc-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;}
+.pc-id{font-family:'Rajdhani',sans-serif;font-size:16px;font-weight:700;color:var(--bright);}
+.pc-temp{font-family:'Share Tech Mono',monospace;font-size:24px;color:var(--bright);line-height:1;}
+.pc-unit{font-size:12px;color:var(--dim);}
+.pc-meta{font-size:10px;color:var(--dim);margin-top:4px;font-family:'Share Tech Mono',monospace;}
+.pc-bars{margin-top:9px;display:flex;flex-direction:column;gap:4px;}
+.ai-wrap{background:linear-gradient(135deg,rgba(0,48,135,0.15),rgba(13,24,40,0.5));border:1px solid rgba(0,87,184,0.25);border-radius:5px;padding:14px;}
+.ai-hdr{display:flex;align-items:center;gap:11px;margin-bottom:11px;}
+.ai-icon{width:30px;height:30px;background:linear-gradient(135deg,var(--blue),var(--blue-lt));border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:15px;}
+.ai-title{font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:700;letter-spacing:2px;color:var(--bright);}
+.ai-mode{font-size:9px;color:var(--blue-lt);font-family:'Share Tech Mono',monospace;letter-spacing:1px;}
+.ai-summary{font-size:12px;color:var(--text);line-height:1.75;padding:11px 13px;background:rgba(0,0,0,0.22);border-radius:4px;border-left:3px solid var(--blue-lt);margin-bottom:10px;}
+.ai-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:10px;}
+.ai-field{background:rgba(0,0,0,0.15);border-radius:4px;padding:9px 11px;}
+.ai-field-lbl{font-size:9px;color:var(--dim);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:4px;font-family:'Share Tech Mono',monospace;}
+.ai-field-val{font-size:12px;color:var(--text);}
+.ai-report{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--dim);line-height:1.85;padding:11px 13px;background:rgba(0,0,0,0.22);border-radius:4px;border:1px solid var(--border);white-space:pre-wrap;max-height:210px;overflow-y:auto;}
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:rgba(0,87,184,0.28);border-radius:2px;}
+.empty{text-align:center;padding:28px;font-size:11px;color:var(--dim);font-family:'Share Tech Mono',monospace;letter-spacing:1px;}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const PUMPS=["P-101","P-102","P-103","P-104","P-105"];
+const LEVELS=["normal","warning","high","critical"];
+const RC={normal:"#00D47A",warning:"#FFB400",high:"#FF6530",critical:"#D1232A"};
+const DS={"P-101":"escalating","P-102":"critical","P-103":"warning","P-104":"normal","P-105":"normal"};
+const FH={"P-101":[["Impeller failure",4],["Bearing wear",2]],"P-102":[["Pump seal failure",3],["Motor overload",1]],"P-103":[["Bearing wear",3],["Impeller erosion",2]],"P-104":[["Electrical fault",2],["Seal degradation",1]],"P-105":[["Drive shaft wear",1]]};
+
+function mkRng(seed){let s=seed;return()=>{s=(s*1664525+1013904223)&0xffffffff;return(s>>>0)/0xffffffff;};}
+
+function genHistory(scen,pid,n){
+  n=n||30;
+  const rng=mkRng(PUMPS.indexOf(pid)*7919+1);
+  const rn=function(sp){return(rng()-0.5)*2*sp;};
+  const now=Date.now();
+  const rows=[];
+  for(let i=0;i<n;i++){
+    const p=i/n;
+    let temp,pressure,vibration,flow,load;
+    if(scen==="normal"){temp=76+p*3+rn(1.5);pressure=92+p*2+rn(2.5);vibration=0.16+p*0.02+rn(0.01);flow=43-p+rn(1);load=52+p*2+rn(2);}
+    else if(scen==="warning"){temp=86+p*10+rn(1.8);pressure=104+p*12+rn(3);vibration=0.34+p*0.2+rn(0.015);flow=38-p*6+rn(1.2);load=63+p*8+rn(2.5);}
+    else if(scen==="escalating"){temp=84+p*30+rn(2);pressure=98+p*32+rn(3.5);vibration=0.24+p*0.56+rn(0.02);flow=40-p*22+rn(1.5);load=58+p*24+rn(3);}
+    else{temp=106+p*18+rn(2.5);pressure=128+p*22+rn(4.5);vibration=0.68+p*0.32+rn(0.03);flow=22-p*14+rn(2);load=78+p*14+rn(4);}
+    rows.push({t:new Date(now-(n-i)*3600000).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),temp:+Math.max(0,temp).toFixed(1),pressure:+Math.max(0,pressure).toFixed(1),vibration:+Math.abs(vibration).toFixed(3),flow:+Math.max(0,flow).toFixed(1),load:+Math.min(100,Math.max(0,load)).toFixed(1)});
+  }
+  return rows;
+}
+
+function getFeatures(history,pid){
+  const lat=history[history.length-1];
+  const win=history.slice(-10);
+  const tRoc=(win[win.length-1].temp-win[0].temp)/win.length;
+  const pm=win.reduce(function(s,r){return s+r.pressure;},0)/win.length;
+  const pStd=Math.sqrt(win.reduce(function(s,r){return s+(r.pressure-pm)*(r.pressure-pm);},0)/win.length);
+  const vm=history.reduce(function(s,r){return s+r.vibration;},0)/history.length;
+  const vs=Math.sqrt(history.reduce(function(s,r){return s+(r.vibration-vm)*(r.vibration-vm);},0)/history.length)||0.001;
+  return{pumpId:pid,temperature:lat.temp,pressure:lat.pressure,vibration:lat.vibration,flow_rate:lat.flow,load_pct:lat.load,temp_roc:+tRoc.toFixed(3),press_std:+pStd.toFixed(2),vib_z:+((lat.vibration-vm)/vs).toFixed(2),temp_history:history.slice(-10).map(function(r){return r.temp;})};
+}
+
+function evalRisk(f){
+  let ri=0;const viol=[];
+  const T={temperature:{w:90,h:105,c:118},pressure:{w:115,h:135,c:152},vibration:{w:0.5,h:0.75,c:0.95},flow_rate:{w:18,h:12,c:6}};
+  var sensors=[["temperature",false],["pressure",false],["vibration",false],["flow_rate",true]];
+  for(var si=0;si<sensors.length;si++){
+    var s=sensors[si][0],inv=sensors[si][1],v=f[s],t=T[s];
+    if(!inv){if(v>=t.c){ri=Math.max(ri,3);viol.push(s+" "+v+" \u2265 "+t.c);}else if(v>=t.h){ri=Math.max(ri,2);viol.push(s+" "+v+" \u2265 "+t.h);}else if(v>=t.w){ri=Math.max(ri,1);viol.push(s+" "+v+" \u2265 "+t.w);}}
+    else{if(v<=t.c){ri=Math.max(ri,3);viol.push(s+" "+v+" \u2264 "+t.c);}else if(v<=t.h){ri=Math.max(ri,2);}else if(v<=t.w){ri=Math.max(ri,1);}}
+  }
+  var temps=f.temp_history||[];
+  var slope=temps.length>2?(temps[temps.length-1]-temps[0])/temps.length:0;
+  var ti=slope>1.8?3:slope>0.9?2:slope>0.3?1:0;
+  var htb=(slope>0.05&&f.temperature<105)?+((105-f.temperature)/slope).toFixed(1):null;
+  var vz=Math.abs(f.vib_z||0),ps=f.press_std||0;
+  var ai2=0,anom=[];
+  if(vz>3){ai2=3;anom.push("Extreme vibration anomaly (z="+vz.toFixed(1)+")");}
+  else if(vz>2){ai2=2;anom.push("Vibration anomaly (z="+vz.toFixed(1)+")");}
+  else if(vz>1.5){ai2=1;anom.push("Elevated vibration (z="+vz.toFixed(1)+")");}
+  if(ps>14){ai2=Math.max(ai2,2);anom.push("High pressure instability (\u03c3="+ps.toFixed(1)+")");}
+  else if(ps>8){ai2=Math.max(ai2,1);}
+  var fi=Math.max(ri,ti,ai2);
+  var score=Math.min(100,Math.round((fi/3)*100)+viol.length*4);
+  return{level:LEVELS[fi],score:score,ruleLevel:LEVELS[ri],violations:viol,trend:{slope:+slope.toFixed(3),trendLevel:LEVELS[ti],hours_to_breach:htb},anomaly:{anomalyLevel:LEVELS[ai2],anomalies:anom}};
+}
+
+function getAI(pid,risk,f){
+  var lv=risk.level,hist=FH[pid]||[],top=hist[0]?hist[0][0]:"mechanical wear";
+  var slope=risk.trend.slope,htb=risk.trend.hours_to_breach;
+  var causes={normal:"All sensors within normal operating range. No abnormal patterns detected.",warning:"Slow thermal rise ("+slope.toFixed(2)+"\u00b0C/hr) is an early indicator of "+top+". Monitoring recommended.",high:"Sustained temperature increase combined with elevated vibration is consistent with "+top+".",critical:"Multiple threshold violations with anomalous vibration \u2014 high likelihood of "+top+". Emergency intervention required."};
+  var actions={normal:"Continue routine monitoring. Next scheduled check as normal.",warning:"Schedule preventive inspection within 48 hrs. Reduce load by 10%.",high:"Dispatch technician within 4 hours. Reduce pump load 20%. Log incident.",critical:"IMMEDIATE SHUTDOWN. Emergency maintenance dispatch. Notify shift supervisor."};
+  var pri={normal:4,warning:3,high:2,critical:1};
+  var htbLine=htb?"Trend predicts threshold breach in "+htb+" hours.":"No imminent breach predicted by current trend.";
+  var summary="Pump "+pid+" is showing "+lv.toUpperCase()+" risk (score: "+risk.score+"/100). Temperature: "+f.temperature+"\u00b0C, Vibration: "+f.vibration+"g. "+htbLine+" Recommended: "+actions[lv];
+  var hline=hist.length?hist.map(function(h){return h[0]+" ("+h[1]+"x)";}).join(", "):"No prior failures";
+  var report="RISKPULSE INCIDENT REPORT\n"+Array(35).join("-")+"\nPump ID:         "+pid+"\nRisk Level:      "+lv.toUpperCase()+"\nRisk Score:      "+risk.score+"/100\nTimestamp:       "+new Date().toLocaleString()+"\n\nSENSOR READINGS\n  Temperature:   "+f.temperature+"\u00b0C   (safe limit: 105\u00b0C)\n  Pressure:      "+f.pressure+" psi  (safe limit: 135 psi)\n  Vibration:     "+f.vibration+" g    (safe limit: 0.75 g)\n  Flow Rate:     "+f.flow_rate+" gpm  (min floor:  12 gpm)\n  Load:          "+f.load_pct+"%\n\nANALYSIS (3 METHODS)\n  1. Rule check:    "+risk.ruleLevel.toUpperCase()+"\n  2. Trend slope:   "+slope.toFixed(3)+" \u00b0C/hr  \u2192  "+risk.trend.trendLevel.toUpperCase()+"\n  3. Anomaly check: "+risk.anomaly.anomalyLevel.toUpperCase()+(risk.anomaly.anomalies[0]?" \u2014 "+risk.anomaly.anomalies[0]:"")+"\n  Hours to breach:  "+(htb||"N/A")+"\n\nFAILURE HISTORY\n  "+hline+"\n\nLIKELY CAUSE\n  "+causes[lv]+"\n\nRECOMMENDED ACTION\n  "+actions[lv]+"\n\n"+Array(35).join("-")+"\nGenerated autonomously by RiskPulse\nHack Island Operations \u2014 Chevron 2026";
+  return{likely_cause:causes[lv],action:actions[lv],summary:summary,technician_report:report,priority:pri[lv]};
+}
+
+var ticketId=1001;
+function makeTicket(pid,risk,f,ai){
+  return{id:"WO-"+(ticketId++),pumpId:pid,risk_level:risk.level,risk_score:risk.score,temperature:f.temperature,pressure:f.pressure,vibration:f.vibration,flow_rate:f.flow_rate,likely_cause:ai.likely_cause,action:ai.action,priority:ai.priority,status:risk.level==="critical"?"ESCALATED":"OPEN",created:new Date().toLocaleString()};
+}
+
+function drawChart(canvas,data,key,color,limit){
+  if(!canvas)return;
+  var ctx=canvas.getContext('2d');
+  var W=canvas.width,H=canvas.height;
+  var pad={t:10,r:14,b:28,l:44};
+  var vals=data.map(function(d){return d[key];});
+  var mn=Math.min.apply(null,vals)*0.97,mx=Math.max.apply(null,vals)*1.03;
+  function toX(i){return pad.l+(i/(data.length-1))*(W-pad.l-pad.r);}
+  function toY(v){return pad.t+(1-(v-mn)/(mx-mn||1))*(H-pad.t-pad.b);}
+  ctx.clearRect(0,0,W,H);
+  ctx.strokeStyle='rgba(0,55,140,0.12)';ctx.lineWidth=1;
+  for(var i=0;i<=4;i++){var y=pad.t+i*(H-pad.t-pad.b)/4;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(W-pad.r,y);ctx.stroke();var v=(mx-(mx-mn)*i/4).toFixed(1);ctx.fillStyle='#4E6A8A';ctx.font='9px monospace';ctx.textAlign='right';ctx.fillText(v,pad.l-4,y+3);}
+  if(limit>=mn&&limit<=mx){var ly=toY(limit);ctx.strokeStyle='rgba(209,35,42,0.4)';ctx.lineWidth=1;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(pad.l,ly);ctx.lineTo(W-pad.r,ly);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='rgba(209,35,42,0.7)';ctx.font='9px monospace';ctx.textAlign='left';ctx.fillText('LIMIT',W-pad.r-32,ly-3);}
+  var grad=ctx.createLinearGradient(0,pad.t,0,H-pad.b);grad.addColorStop(0,color+'44');grad.addColorStop(1,color+'00');
+  ctx.beginPath();ctx.moveTo(toX(0),toY(vals[0]));
+  for(var j=1;j<vals.length;j++)ctx.lineTo(toX(j),toY(vals[j]));
+  ctx.lineTo(toX(vals.length-1),H-pad.b);ctx.lineTo(toX(0),H-pad.b);ctx.closePath();ctx.fillStyle=grad;ctx.fill();
+  ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=2;ctx.lineJoin='round';ctx.moveTo(toX(0),toY(vals[0]));
+  for(var k=1;k<vals.length;k++)ctx.lineTo(toX(k),toY(vals[k]));
+  ctx.stroke();
+  ctx.fillStyle='#4E6A8A';ctx.font='9px monospace';ctx.textAlign='center';
+  [0,7,14,21,29].forEach(function(i){if(i<data.length)ctx.fillText(data[i].t,toX(i),H-pad.b+14);});
+}
+
+var S={view:'monitor',pump:'P-101',scenarios:Object.assign({},DS),data:{},tickets:[],actionLog:[],chartTab:'temp',analyzing:false};
+
+function buildData(){
+  PUMPS.forEach(function(pid){
+    var scen=S.scenarios[pid]||'normal';
+    var history=genHistory(scen,pid,30);
+    var features=getFeatures(history,pid);
+    var risk=evalRisk(features);
+    var ai=getAI(pid,risk,features);
+    S.data[pid]={scen:scen,history:history,features:features,risk:risk,ai:ai};
+  });
+}
+
+function runPipeline(){
+  if(S.analyzing)return;
+  var d=S.data[S.pump];if(!d)return;
+  S.analyzing=true;render();
+  setTimeout(function(){
+    var risk=d.risk,features=d.features,ai=d.ai;
+    var now=new Date().toLocaleTimeString();
+    if(risk.level!=='normal'){
+      var tkt=makeTicket(S.pump,risk,features,ai);
+      S.tickets=[tkt].concat(S.tickets);
+      var acts=[
+        {icon:'🎫',text:'Work order '+tkt.id+' written to maintenance_log.csv  ('+S.pump+' | '+risk.level.toUpperCase()+' | P'+tkt.priority+')',time:now},
+        {icon:'⚙️',text:'Equipment status updated \u2192 '+(risk.level==='critical'?'OFFLINE':risk.level==='high'?'REDUCED':'WATCH')+' in equipment_status.json',time:now},
+        {icon:'📋',text:'Incident report IR-'+Math.random().toString(36).slice(2,8).toUpperCase()+' generated',time:now},
+      ];
+      if(risk.level==='critical')acts.push({icon:'🚨',text:'ESCALATED \u2014 supervisor notification triggered for '+S.pump,time:now});
+      S.actionLog=acts.concat(S.actionLog).slice(0,15);
+    }else{
+      S.actionLog=[{icon:'✅',text:S.pump+' is NORMAL \u2014 monitoring continues, no action required',time:now}].concat(S.actionLog).slice(0,15);
+    }
+    S.analyzing=false;render();
+  },1600);
+}
+
+function render(){
+  var cur=S.data[S.pump];
+  var allPumps=PUMPS.map(function(pid){return Object.assign({pid:pid},S.data[pid]);}).filter(function(p){return p.risk;});
+  var critCount=allPumps.filter(function(p){return p.risk&&p.risk.level==='critical';}).length;
+
+  var html='<header class="hdr"><div class="hdr-logo"><div class="chevron-mark"><div class="cm-bar"></div><div class="cm-bar"></div></div><div><div class="logo-text">RISKPULSE</div><div class="logo-tag">HACK ISLAND \u00b7 CHEVRON 2026</div></div></div><div class="pipeline"><span class="ps d1">DETECT</span><span class="ps-arr">\u203a</span><span class="ps d2">DECIDE</span><span class="ps-arr">\u203a</span><span class="ps d3">ACT</span><span class="ps-arr">\u203a</span><span class="ps d4">EXPLAIN</span></div><div class="hdr-right">'+(critCount>0?'<span class="crit-pill">🚨 '+critCount+' CRITICAL</span>':'')+'<div class="live"><div class="live-dot"></div>LIVE</div><div class="clock" id="clk">'+new Date().toLocaleTimeString()+'</div></div></header><div class="body">';
+
+  // Sidebar
+  html+='<nav class="sidebar"><div class="sb-g"><div class="sb-lbl">Views</div>';
+  [['monitor','📡','Monitoring'],['maintenance','🔧','Maintenance'],['ai','🤖','AI Analysis'],['fleet','🏭','Fleet Overview']].forEach(function(n){
+    html+='<div class="sb-item'+(S.view===n[0]?' active':'')+'" onclick="setView(\''+n[0]+'\')">'+n[1]+' '+n[2]+'</div>';
+  });
+  html+='</div><div class="sb-div"></div><div class="sb-g"><div class="sb-lbl">Pumps</div>';
+  PUMPS.forEach(function(pid){
+    var d=S.data[pid],lv=d&&d.risk?d.risk.level:'normal';
+    html+='<div class="pump-row'+(S.pump===pid?' active':'')+'" onclick="setPump(\''+pid+'\')"><div class="pump-row-l"><div class="rdot" style="background:'+RC[lv]+';box-shadow:0 0 5px '+RC[lv]+'"></div><span class="pump-name">'+pid+'</span></div><span class="pump-t">'+(d&&d.features?d.features.temperature.toFixed(0):'--')+'°C</span></div>';
+  });
+  html+='</div><div class="sb-div"></div><div class="sb-g"><div class="sb-lbl">Fleet</div><div style="padding:0 14px;display:flex;flex-direction:column;gap:5px;">';
+  [['Critical',critCount,'#D1232A'],['High',allPumps.filter(function(p){return p.risk&&p.risk.level==='high';}).length,'#FF6530'],['Warning',allPumps.filter(function(p){return p.risk&&p.risk.level==='warning';}).length,'#FFB400'],['Normal',allPumps.filter(function(p){return p.risk&&p.risk.level==='normal';}).length,'#00D47A']].forEach(function(r){
+    html+='<div style="display:flex;justify-content:space-between;font-size:11px"><span style="color:#4E6A8A">'+r[0]+'</span><span style="font-family:\'Share Tech Mono\',monospace;color:'+r[2]+'">'+r[1]+'</span></div>';
+  });
+  html+='</div></div></nav><main class="main" id="mc"></main></div>';
+
+  document.getElementById('root').innerHTML=html;
+
+  var mc=document.getElementById('mc');
+  if(!mc)return;
+  if(S.view==='monitor'&&cur)renderMonitor(mc,cur,allPumps);
+  else if(S.view==='maintenance')renderMaintenance(mc,allPumps);
+  else if(S.view==='ai'&&cur)renderAI(mc,cur);
+  else if(S.view==='fleet')renderFleet(mc,allPumps);
+}
+
+function renderMonitor(mc,cur,allPumps){
+  var f=cur.features,r=cur.risk,lv=r.level;
+  var kpis=[
+    {lbl:'TEMPERATURE',val:f.temperature,unit:'°C',note:(f.temp_roc>0?'▲ ':'▼ ')+Math.abs(f.temp_roc).toFixed(2)+' °C/hr',nc:f.temp_roc>0?'up':'ok'},
+    {lbl:'PRESSURE',val:f.pressure,unit:'psi',note:'σ = '+f.press_std,nc:''},
+    {lbl:'VIBRATION',val:f.vibration,unit:'g',note:'z-score: '+f.vib_z,nc:Math.abs(f.vib_z)>2?'up':''},
+    {lbl:'FLOW RATE',val:f.flow_rate,unit:'gpm',note:f.flow_rate<12?'⚠ below floor':'within range',nc:f.flow_rate<12?'up':'ok'},
+    {lbl:'LOAD',val:f.load_pct,unit:'%',note:'',nc:''},
+    {lbl:'RISK SCORE',val:r.score,unit:'/100',note:'',nc:''},
+  ];
+  var kpiHtml=kpis.map(function(k){return'<div class="kpi '+lv+'"><div class="kpi-lbl">'+k.lbl+'</div><div class="kpi-val">'+k.val+'</div><div class="kpi-unit">'+k.unit+'</div>'+(k.note?'<div class="kpi-note '+k.nc+'">'+k.note+'</div>':'')+'</div>';}).join('');
+
+  var scBtns=['normal','warning','escalating','critical'].map(function(sc){return'<button class="sc-btn'+(S.scenarios[S.pump]===sc?' on '+sc:'')+'" onclick="setScenario(\''+sc+'\')">'+sc+'</button>';}).join('');
+  var pBtns=PUMPS.map(function(pid){return'<button class="sc-btn'+(S.pump===pid?' on normal':'')+'" style="min-width:50px" onclick="setPump(\''+pid+'\')">'+pid+'</button>';}).join('');
+
+  var chartCfg={temp:{color:'#D1232A',limit:105,label:'Temperature (°C) — safe limit 105°C'},pressure:{color:'#0057B8',limit:135,label:'Pressure (psi) — safe limit 135 psi'},vibration:{color:'#FFB400',limit:0.75,label:'Vibration (g) — safe limit 0.75 g'},flow:{color:'#00D47A',limit:12,label:'Flow Rate (gpm) — min floor 12 gpm'}};
+  var cc=chartCfg[S.chartTab];
+  var ctabs=['temp','pressure','vibration','flow'].map(function(k){return'<div class="ctab'+(S.chartTab===k?' active':'')+'" onclick="setChartTab(\''+k+'\')">'+k+'</div>';}).join('');
+
+  var sbarsHtml=[{n:'TEMP',v:Math.min(1,f.temperature/130),c:'#D1232A',d:f.temperature+'°C'},{n:'PRES',v:Math.min(1,f.pressure/160),c:'#FF6530',d:f.pressure+'psi'},{n:'VIB',v:Math.min(1,f.vibration/1.1),c:'#FFB400',d:f.vibration+'g'},{n:'FLOW',v:Math.min(1,f.flow_rate/50),c:'#00D47A',d:f.flow_rate+'gpm'}].map(function(b){return'<div class="sbar-row"><span class="sbar-name">'+b.n+'</span><div class="sbar-track"><div class="sbar-fill" style="width:'+Math.round(b.v*100)+'%;background:'+b.c+'"></div></div><span class="sbar-val">'+b.d+'</span></div>';}).join('');
+
+  var col=RC[lv],circ=2*Math.PI*38,offset=circ*(1-r.score/100);
+  var gaugeSvg='<svg width="88" height="88" viewBox="0 0 88 88"><circle cx="44" cy="44" r="38" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="6"/><circle cx="44" cy="44" r="38" fill="none" stroke="'+col+'" stroke-width="6" stroke-dasharray="'+circ+'" stroke-dashoffset="'+offset+'" stroke-linecap="round" transform="rotate(-90 44 44)"/></svg>';
+
+  var actionHtml=S.actionLog.length?'<div class="card"><div class="card-hdr"><span class="card-title">⚡ Automated Actions Log</span><span style="font-size:9px;font-family:Share Tech Mono,monospace;color:var(--dim)">'+S.actionLog.length+' RECORDS</span></div><div class="card-body"><div class="action-list">'+S.actionLog.slice(0,5).map(function(a){return'<div class="action-item"><div class="a-icon">'+a.icon+'</div><div class="a-text">'+a.text+'</div><div class="a-time">'+a.time+'</div></div>';}).join('')+'</div></div></div>':'';
+
+  mc.innerHTML='<div class="card"><div class="card-hdr"><span class="card-title">⚙ Controls — '+S.pump+'</span><button class="run-btn" onclick="runPipeline()"'+(S.analyzing?' disabled':'')+'>'+(S.analyzing?'⏳  Running...':'▶  Run Pipeline')+'</button></div><div class="card-body" style="display:flex;align-items:center;gap:24px;flex-wrap:wrap"><div><div style="font-size:9px;color:var(--dim);letter-spacing:1px;margin-bottom:6px;font-family:Share Tech Mono,monospace">SIMULATION SCENARIO</div><div class="sc-row">'+scBtns+'</div></div><div><div style="font-size:9px;color:var(--dim);letter-spacing:1px;margin-bottom:6px;font-family:Share Tech Mono,monospace">SELECT PUMP</div><div class="sc-row">'+pBtns+'</div></div></div></div>'
+  +'<div class="kpi-row">'+kpiHtml+'</div>'
+  +'<div class="two-col"><div class="card risk-panel"><div class="card-hdr"><span class="card-title">🛡 Risk Assessment</span></div><div class="gauge-wrap"><div class="gauge-pos">'+gaugeSvg+'<div class="gauge-center"><div class="gauge-num">'+r.score+'</div><div class="gauge-sub">SCORE</div></div></div><div><div class="risk-badge '+lv+'"><div style="width:7px;height:7px;border-radius:50%;background:'+col+'"></div>'+lv.toUpperCase()+'</div><div class="risk-details"><div class="rd">Rules: <span>'+r.ruleLevel.toUpperCase()+'</span></div><div class="rd">Trend: <span>'+r.trend.slope.toFixed(3)+'°C/hr</span></div>'+(r.trend.hours_to_breach?'<div class="rd">⏱ Breach in: <span style="color:#FFB400">'+r.trend.hours_to_breach+' hrs</span></div>':'')+(r.anomaly.anomalies[0]?'<div class="rd warn">'+r.anomaly.anomalies[0]+'</div>':'')+(r.violations[0]?'<div class="rd crit">'+r.violations[0]+'</div>':'')+'</div><div class="mtags"><span class="mtag">RULES</span><span class="mtag">TREND</span><span class="mtag">ANOMALY</span></div></div></div><div class="sbars">'+sbarsHtml+'</div></div>'
+  +'<div class="card chart-panel"><div class="card-hdr"><span class="card-title">📈 Sensor History — '+S.pump+'</span><div class="chart-tabs">'+ctabs+'</div></div><div style="padding:10px 0 0"><div class="chart-lbl">'+cc.label+'</div><canvas id="mc" width="600" height="195" style="width:100%;height:195px;display:block;"></canvas></div></div></div>'
+  +actionHtml;
+
+  setTimeout(function(){
+    var canvas=mc.querySelector('canvas');
+    if(canvas){canvas.width=canvas.offsetWidth||600;canvas.height=195;drawChart(canvas,cur.history,S.chartTab,cc.color,cc.limit);}
+  },20);
+}
+
+function renderMaintenance(mc,allPumps){
+  var ws={normal:'OPERATIONAL',warning:'WATCH',high:'REDUCED',critical:'OFFLINE'};
+  var tbl=S.tickets.length===0?'<div class="empty">No tickets yet — click "Run Pipeline" in the Monitoring view.</div>':'<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Ticket</th><th>Pump</th><th>Risk</th><th>Score</th><th>Temp</th><th>Pres</th><th>Vib</th><th>Cause</th><th>Action</th><th>P</th><th>Status</th><th>Created</th></tr></thead><tbody>'+S.tickets.map(function(t){return'<tr><td class="tid">'+t.id+'</td><td style="font-family:\'Share Tech Mono\',monospace;font-size:10px">'+t.pumpId+'</td><td><span class="rl '+t.risk_level+'">'+t.risk_level.toUpperCase()+'</span></td><td style="font-family:\'Share Tech Mono\',monospace;font-size:10px">'+t.risk_score+'</td><td style="color:'+(t.temperature>105?'var(--red)':t.temperature>90?'var(--yellow)':'var(--text)')+'">'+t.temperature+'°C</td><td>'+t.pressure+'</td><td style="color:'+(t.vibration>0.75?'var(--red)':'var(--text)')+'">'+t.vibration+'</td><td style="font-size:10px;color:var(--dim);max-width:150px">'+t.likely_cause.slice(0,55)+'...</td><td style="font-size:10px;max-width:130px">'+t.action.slice(0,45)+'...</td><td><span class="pb p'+t.priority+'">P'+t.priority+'</span></td><td><span class="rl '+(t.status==='ESCALATED'?'critical':'warning')+'">'+t.status+'</span></td><td style="font-size:9px;color:var(--dim);white-space:nowrap">'+t.created+'</td></tr>';}).join('')+'</tbody></table></div>';
+  var cards=allPumps.map(function(p){var lv=p.risk?p.risk.level:'normal';return'<div class="pump-card'+(S.pump===p.pid?' selected':'')+'" onclick="setPump(\''+p.pid+'\');setView(\'monitor\')"><div class="pc-top"><span class="pc-id">'+p.pid+'</span><span class="rl '+lv+'" style="font-size:9px">'+ws[lv]+'</span></div><div><span class="pc-temp">'+(p.features?p.features.temperature.toFixed(0):'--')+'</span><span class="pc-unit">°C</span></div><div class="pc-meta">P: '+(p.features?p.features.pressure.toFixed(0):'--')+' · V: '+(p.features?p.features.vibration.toFixed(2):'--')+'</div><div class="pc-bars">'+[[p.features?p.features.temperature:0,130,'#D1232A'],[p.features?p.features.pressure:0,160,'#FF6530'],[p.features?p.features.vibration:0,1.2,'#FFB400']].map(function(b){return'<div class="sbar-row" style="gap:5px"><div class="sbar-track"><div class="sbar-fill" style="width:'+Math.min(100,Math.round((b[0]/b[1])*100))+'%;background:'+b[2]+'"></div></div></div>';}).join('')+'</div></div>';}).join('');
+  mc.innerHTML='<div class="card"><div class="card-hdr"><span class="card-title">🔧 Maintenance Log — maintenance_log.csv</span><span style="font-size:9px;font-family:Share Tech Mono,monospace;color:var(--dim)">'+S.tickets.length+' TICKETS</span></div>'+tbl+'</div><div class="card"><div class="card-hdr"><span class="card-title">⚙ Equipment Status — equipment_status.json</span></div><div class="card-body"><div class="fleet-grid">'+cards+'</div></div></div>';
+}
+
+function renderAI(mc,cur){
+  var f=cur.features,r=cur.risk,ai=cur.ai,hist=FH[S.pump]||[];
+  mc.innerHTML='<div class="card"><div class="card-hdr"><span class="card-title">🤖 AI Analysis — '+S.pump+'</span><button class="run-btn" onclick="runPipeline()"'+(S.analyzing?' disabled':'')+'>'+(S.analyzing?'⏳  Running...':'▶  Run AI Pipeline')+'</button></div><div class="card-body"><div class="ai-wrap"><div class="ai-hdr"><div class="ai-icon">🤖</div><div><div class="ai-title">RISKPULSE AI ENGINE</div><div class="ai-mode">RULE-BASED PROTOTYPE · CLAUDE API READY · SAME OUTPUT SHAPE</div></div></div><div class="ai-summary">'+ai.summary+'</div><div class="ai-grid"><div class="ai-field"><div class="ai-field-lbl">Likely Cause</div><div class="ai-field-val">'+ai.likely_cause+'</div></div><div class="ai-field"><div class="ai-field-lbl">Recommended Action</div><div class="ai-field-val">'+ai.action+'</div></div><div class="ai-field"><div class="ai-field-lbl">Risk Level</div><div class="risk-badge '+r.level+'" style="margin:0;display:inline-flex">'+r.level.toUpperCase()+'</div></div><div class="ai-field"><div class="ai-field-lbl">Failure History</div><div class="ai-field-val" style="font-size:11px;color:var(--dim)">'+(hist.length?hist.map(function(h){return h[0]+' ('+h[1]+'x)';}).join('  ·  '):'None')+'</div></div></div></div></div></div><div class="card"><div class="card-hdr"><span class="card-title">📋 Technician Report</span></div><div class="card-body"><pre class="ai-report">'+ai.technician_report+'</pre></div></div>';
+}
+
+function renderFleet(mc,allPumps){
+  var cards=allPumps.map(function(p){var lv=p.risk?p.risk.level:'normal';return'<div class="pump-card'+(S.pump===p.pid?' selected':'')+'" onclick="setPump(\''+p.pid+'\');setView(\'monitor\')"><div class="pc-top"><span class="pc-id">'+p.pid+'</span><span class="rl '+lv+'">'+lv.toUpperCase()+'</span></div><div><span class="pc-temp">'+(p.features?p.features.temperature.toFixed(0):'--')+'</span><span class="pc-unit">°C</span></div><div class="pc-meta">Score: '+(p.risk?p.risk.score:0)+'/100'+(p.risk&&p.risk.trend&&p.risk.trend.hours_to_breach?' · ⏱ '+p.risk.trend.hours_to_breach+'h':'')+'</div><div class="pc-bars">'+[[p.features?p.features.temperature:0,130,'#D1232A','T'],[p.features?p.features.pressure:0,160,'#FF6530','P'],[p.features?p.features.vibration:0,1.2,'#FFB400','V'],[p.features?p.features.flow_rate:0,50,'#00D47A','F']].map(function(b){return'<div class="sbar-row"><span class="sbar-name">'+b[3]+'</span><div class="sbar-track"><div class="sbar-fill" style="width:'+Math.min(100,Math.round((b[0]/b[1])*100))+'%;background:'+b[2]+'"></div></div><span class="sbar-val">'+(b[3]==='V'?b[0].toFixed(2):b[0].toFixed(0))+'</span></div>';}).join('')+'</div></div>';}).join('');
+  mc.innerHTML='<div class="card"><div class="card-hdr"><span class="card-title">🏭 Fleet Overview — All Pumps</span></div><div class="card-body"><div class="fleet-grid">'+cards+'</div></div></div><div class="card"><div class="card-hdr"><span class="card-title">📊 Fleet Temperature Comparison</span></div><div class="card-body" style="padding-bottom:0"><canvas id="fleet-canvas" width="900" height="180" style="width:100%;height:180px;display:block;"></canvas></div></div>';
+  setTimeout(function(){
+    var fc=document.getElementById('fleet-canvas');
+    if(!fc)return;
+    fc.width=fc.offsetWidth||900;fc.height=180;
+    var ctx=fc.getContext('2d'),W=fc.width,H=fc.height;
+    var pad={t:10,r:50,b:28,l:44},colors=['#D1232A','#FF6530','#FFB400','#00D47A','#0057B8'];
+    var mn=999,mx=0;
+    allPumps.forEach(function(p){if(p.history)p.history.forEach(function(r){mn=Math.min(mn,r.temp);mx=Math.max(mx,r.temp);});});
+    mn=mn*0.97;mx=mx*1.03;
+    function toX(i){return pad.l+(i/29)*(W-pad.l-pad.r);}
+    function toY(v){return pad.t+(1-(v-mn)/(mx-mn||1))*(H-pad.t-pad.b);}
+    ctx.clearRect(0,0,W,H);
+    ctx.strokeStyle='rgba(0,55,140,0.12)';ctx.lineWidth=1;
+    for(var i=0;i<=3;i++){var y=pad.t+i*(H-pad.t-pad.b)/3;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(W-pad.r,y);ctx.stroke();ctx.fillStyle='#4E6A8A';ctx.font='9px monospace';ctx.textAlign='right';ctx.fillText((mx-(mx-mn)*i/3).toFixed(0),pad.l-4,y+3);}
+    allPumps.forEach(function(p,pi){
+      if(!p.history)return;
+      ctx.beginPath();ctx.strokeStyle=colors[pi];ctx.lineWidth=1.5;ctx.lineJoin='round';
+      p.history.forEach(function(r,i){if(i===0)ctx.moveTo(toX(i),toY(r.temp));else ctx.lineTo(toX(i),toY(r.temp));});
+      ctx.stroke();
+      var lastTemp=p.history[p.history.length-1].temp;
+      ctx.fillStyle=colors[pi];ctx.font='9px monospace';ctx.textAlign='left';
+      ctx.fillText(p.pid,W-pad.r+4,toY(lastTemp)+4);
+    });
+  },20);
+}
+
+function setView(v){S.view=v;render();}
+function setPump(p){S.pump=p;render();}
+function setChartTab(t){S.chartTab=t;render();}
+function setScenario(sc){S.scenarios=Object.assign({},S.scenarios);S.scenarios[S.pump]=sc;buildData();render();}
+
+setInterval(function(){var c=document.getElementById('clk');if(c)c.textContent=new Date().toLocaleTimeString();},1000);
+
+buildData();
+render();
+</script>
+</body>
+</html>

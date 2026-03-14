@@ -1,0 +1,47 @@
+{
+  "P-101": {
+    "pump_id": "P-101",
+    "status": "REDUCED",
+    "risk_level": "high",
+    "risk_score": 78,
+    "temperature_c": 113.3,
+    "pressure_psi": 137.1,
+    "vibration_g": 0.764,
+    "flow_rate_gpm": 18.5,
+    "load_pct": 59.7,
+    "hours_to_breach": null,
+    "open_ticket": "WO-961CD0",
+    "escalated": true,
+    "last_updated": "2026-03-13T22:27:32.720172"
+  },
+  "P-102": {
+    "pump_id": "P-102",
+    "status": "OFFLINE",
+    "risk_level": "critical",
+    "risk_score": 100,
+    "temperature_c": 128.2,
+    "pressure_psi": 151.1,
+    "vibration_g": 0.966,
+    "flow_rate_gpm": 5.7,
+    "load_pct": 0,
+    "hours_to_breach": null,
+    "open_ticket": "WO-16523F",
+    "escalated": true,
+    "last_updated": "2026-03-13T22:23:10.844213"
+  },
+  "P-103": {
+    "pump_id": "P-103",
+    "status": "WATCH",
+    "risk_level": "warning",
+    "risk_score": 45,
+    "temperature_c": 92.7,
+    "pressure_psi": 115.4,
+    "vibration_g": 0.527,
+    "flow_rate_gpm": 34.1,
+    "load_pct": 59.3,
+    "hours_to_breach": 84.9,
+    "open_ticket": "WO-725B50",
+    "escalated": false,
+    "last_updated": "2026-03-13T22:23:10.858902"
+  }
+}
